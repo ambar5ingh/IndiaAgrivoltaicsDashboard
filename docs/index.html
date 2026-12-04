@@ -83,21 +83,6 @@
           <label class="dd"><span class="dd-l">Handbook land screens <button class="info" data-info="screens" aria-label="About Handbook land screens">i</button><output id="o-screens"></output></span><select id="screens" ></select></label>
         </div>
 
-        <div class="ctrl-group">
-          <div class="cg-t">Map overlays</div>
-          <details class="multi" id="overlays">
-            <summary><span id="ov-sum">Agri-PV sites</span></summary>
-            <div class="multi-list">
-              <label><input type="checkbox" id="ov-sites" checked> Agri-PV project sites (GIZ)</label>
-              <label><input type="checkbox" id="ov-mandis"> Mandis with latest prices</label>
-              <label><input type="checkbox" id="ov-cold"> Cold storage (NHB)</label>
-              <label><input type="checkbox" id="ov-grid"> Power grid</label>
-              <label><input type="checkbox" id="ov-grat"> Lat/long grid</label>
-              <label><input type="checkbox" id="ov-base"> Street basemap</label>
-            </div>
-          </details>
-        </div>
-
         <details class="ctrl-more">
           <summary>System design</summary>
           <label class="dd"><span class="dd-l">Configuration <button class="info" data-info="config" aria-label="About Configuration">i</button><output id="o-config"></output></span><select id="config" ></select></label>
@@ -148,6 +133,19 @@
     </aside>
 
     <div class="kpis" id="kpis"></div>
+    <div class="ov-box"><div class="ov-t">Map overlays</div>
+          <details class="multi" id="overlays">
+            <summary><span id="ov-sum">Agri-PV sites</span></summary>
+            <div class="multi-list">
+              <label><input type="checkbox" id="ov-sites" checked> Agri-PV project sites (GIZ)</label>
+              <label><input type="checkbox" id="ov-mandis"> Mandis with latest prices</label>
+              <label><input type="checkbox" id="ov-cold"> Cold storage (NHB)</label>
+              <label><input type="checkbox" id="ov-grid"> Power grid</label>
+              <label><input type="checkbox" id="ov-grat"> Lat/long grid</label>
+              <label><input type="checkbox" id="ov-base"> Street basemap</label>
+            </div>
+          </details>
+    </div>
 
     <aside class="drawer" id="drawer" aria-label="District specifications and rankings">
       <div class="tabs" role="tablist">
@@ -160,7 +158,6 @@
         <div class="tab-pane" id="tab-rank"></div>
       </div>
     </aside>
-    <button class="drawer-open" id="drawer-open">Rankings</button>
 
     <div class="map-tools">
       <button id="btn-fit" title="Zoom to the current selection">Reset view</button>

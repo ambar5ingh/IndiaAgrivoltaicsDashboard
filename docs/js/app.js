@@ -234,8 +234,7 @@ function buildControls() {
   for (const [id, fn] of Object.entries(ov)) $('#' + id).onchange = async () => { await fn(); ovSum(); renderLegend(); };
   ovSum();
   $('#ctrl-min').onclick = () => { const c = $('#ctrl').classList.toggle('min'); $('#ctrl-min').textContent = c ? '+' : '–'; };
-  $('#drawer-x').onclick = () => { $('#drawer').classList.remove('open'); };
-  $('#drawer-open').onclick = () => showTab('rank');
+  $('#drawer-x').onclick = () => { S.selected = null; restyle(); renderDistrict(); showTab('levers'); };
   $('#btn-reset').onclick = () => { S.L = scenarioLevers(S.scenario); S.W = { ...DEFAULT_W }; S.custom = false; syncControls(); recompute(); };
   // selects
   $('#screens').innerHTML = Object.entries(SCREENS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
@@ -289,6 +288,7 @@ function buildControls() {
     if (b) { e.stopPropagation(); openInfo(b); return; }
     if (!e.target.closest('#popover')) $('#popover').hidden = true;
     if (!e.target.closest('.search-wrap')) $('#search-results').hidden = true;
+    if (!e.target.closest('#overlays')) $('#overlays').open = false;
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#popover').hidden = true; });
   buildSearch();
@@ -308,7 +308,7 @@ function setRules(r) {
 function flash(sel, txt) { const b = $(sel), o = b.textContent; b.textContent = txt; setTimeout(() => b.textContent = o, 1400); }
 function showTab(t) {
   if (t === 'levers') { $('#drawer').classList.remove('open'); return; }
-  $('#drawer').classList.add('open');
+  if (S.selected) $('#drawer').classList.add('open');
   $$('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   $$('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t));
 }

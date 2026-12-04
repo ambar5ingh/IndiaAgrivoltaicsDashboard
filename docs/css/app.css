@@ -510,7 +510,7 @@ input[type=range] { width: 100%; accent-color: var(--dark-green); margin: 0; }
 .ctrl-foot b { color: var(--navy); }
 
 #page-dashboard .kpis {
-  position: absolute; top: 14px; left: 340px; right: 14px; z-index: 800; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none;
+  position: absolute; top: 14px; left: 340px; right: 262px; z-index: 800; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none;
 }
 #page-dashboard .kpi { pointer-events: auto; padding: 7px 11px; background: rgba(255,255,255,.95); flex: 0 1 auto; }
 #page-dashboard .kpi.accent { background: var(--dark-green); }
@@ -542,3 +542,25 @@ input[type=range] { width: 100%; accent-color: var(--dark-green); margin: 0; }
 }
 #page-dashboard .leaflet-top.leaflet-left { top: auto; left: auto; right: 4px; bottom: 60px; }
 #page-dashboard .leaflet-top.leaflet-left .leaflet-control { margin: 0 10px 10px 0; }
+
+.ov-box {
+  position: absolute; top: 14px; right: 14px; width: 236px; z-index: 950; background: rgba(255,255,255,.96); border: 1px solid var(--border);
+  border-radius: 10px; padding: 7px 9px 0; box-shadow: var(--shadow);
+}
+.ov-t { font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.ov-box .multi { margin-bottom: 8px; }
+.ov-box .multi > summary { padding: 5px 28px 5px 9px; font-size: .78rem; }
+.ov-box .multi-list { position: absolute; left: 9px; right: 9px; top: 100%; margin-top: -2px; box-shadow: var(--shadow2); }
+@media (max-width: 900px) {
+  #page-dashboard .kpis { right: auto; }
+  .ov-box { position: relative; inset: auto; width: auto; margin: 0 16px; order: 1; }
+  .ov-box .multi-list { position: static; box-shadow: none; margin: 0 0 8px; }
+}
+@media (min-width: 901px) {
+  #page-dashboard .kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; right: 238px; }
+  #page-dashboard .kpi { padding: 6px 8px; }
+  #page-dashboard .kpi .k { font-size: .58rem; letter-spacing: .04em; }
+  #page-dashboard .kpi .v { font-size: .98rem; }
+  #page-dashboard .kpi .v small { font-size: .62rem; }
+  .ov-box { width: 212px; }
+}
