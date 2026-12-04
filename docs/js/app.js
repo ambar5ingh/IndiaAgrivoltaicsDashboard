@@ -216,14 +216,28 @@ const SLIDERS = {
 };
 function buildControls() {
   // scenarios
-  $('#scen-grid').innerHTML = Object.entries(SCENARIOS).map(([k, s]) =>
-    `<button class="scen" data-s="${k}"><b>${esc(s.label)}</b><span>${esc(s.desc)}</span></button>`).join('');
-  $$('#scen-grid .scen').forEach(b => b.onclick = () => {
-    S.scenario = b.dataset.s; S.L = scenarioLevers(S.scenario); S.W = { ...DEFAULT_W }; S.custom = false; syncControls(); recompute();
+  $('#scenario').innerHTML = Object.entries(SCENARIOS).map(([k, s]) => `<option value="${k}" title="${esc(s.desc)}">${esc(s.label)}</option>`).join('');
+  $('#scenario').onchange = e => { S.scenario = e.target.value; S.L = scenarioLevers(S.scenario); S.W = { ...DEFAULT_W }; S.custom = false; syncControls(); recompute(); };
+  // numeric levers are dropdowns: fill their options from data-range
+  $$('select[data-range]').forEach(el => {
+    const [lo, hi, st] = el.dataset.range.split(',').map(Number), dec = +el.dataset.dec, k = el.id;
+    const f = SLIDERS[k] || (v => v);
+    let o = '';
+    for (let v = lo; v <= hi + 1e-9; v += st) { const x = +v.toFixed(dec); o += `<option value="${x}">${f(x)}</option>`; }
+    el.innerHTML = o;
   });
+  $('#adoption').innerHTML = ADOPTION_STEPS.map((x, i) => `<option value="${i}">${fmt(x, x < 0.1 ? 3 : (x < 1 ? 2 : 1))}% of land</option>`).join('');
+  $('#rules').onchange = e => setRules(e.target.value);
+  // overlays dropdown
+  const ov = { 'ov-sites': () => { toggleSites(); }, 'ov-mandis': () => toggleMarket('mandi'), 'ov-cold': () => toggleMarket('cold'), 'ov-grid': togglePowerGrid, 'ov-grat': toggleGraticule, 'ov-base': toggleBasemap };
+  const ovSum = () => { const on = $$('#overlays input:checked').map(i => i.parentNode.textContent.trim().split(' (')[0].replace(' with latest prices', '')); $('#ov-sum').textContent = on.length ? on.join(', ') : 'None'; };
+  for (const [id, fn] of Object.entries(ov)) $('#' + id).onchange = async () => { await fn(); ovSum(); renderLegend(); };
+  ovSum();
+  $('#ctrl-min').onclick = () => { const c = $('#ctrl').classList.toggle('min'); $('#ctrl-min').textContent = c ? '+' : '–'; };
+  $('#drawer-x').onclick = () => { $('#drawer').classList.remove('open'); };
+  $('#drawer-open').onclick = () => showTab('rank');
   $('#btn-reset').onclick = () => { S.L = scenarioLevers(S.scenario); S.W = { ...DEFAULT_W }; S.custom = false; syncControls(); recompute(); };
   // selects
-  $$('#rules-seg button').forEach(b => b.onclick = () => setRules(b.dataset.r));
   $('#screens').innerHTML = Object.entries(SCREENS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   $('#config').innerHTML = `<option value="auto">Auto (by rule set: Köppen class or agro-climatic zone)</option><option value="autoacz">Auto by agro-climatic zone (MNRE Table 2.5)</option>` +
     Object.entries(CONFIGS).map(([k, c]) => `<option value="${k}">${esc(c.label)}</option>`).join('');
@@ -236,8 +250,8 @@ function buildControls() {
   $('#state').innerHTML = '<option value="">All India</option>' + states.map(s => `<option>${esc(s)}</option>`).join('');
 
   const changed = () => { S.custom = true; syncControls(); recompute(); };
-  $('#adoption').oninput = e => { S.L.adoption = ADOPTION_STEPS[+e.target.value]; changed(); };
-  for (const k of Object.keys(SLIDERS)) $('#' + k).oninput = e => { S.L[k] = +e.target.value; if (k === 'gcr') S.L.gcrAuto = false; if (k === 'margin') S.L.marginAuto = false; changed(); };
+  $('#adoption').onchange = e => { S.L.adoption = ADOPTION_STEPS[+e.target.value]; changed(); };
+  for (const k of Object.keys(SLIDERS)) $('#' + k).onchange = e => { S.L[k] = +e.target.value; if (k === 'gcr') S.L.gcrAuto = false; if (k === 'margin') S.L.marginAuto = false; changed(); };
   $('#config').onchange = e => {
     S.L.config = e.target.value;
     if (CONFIGS[e.target.value]) { const c = CONFIGS[e.target.value]; S.L.gcr = c.gcr; if (e.target.value === 'elevated') S.L.height = Math.max(S.L.height, 3); }
@@ -249,7 +263,7 @@ function buildControls() {
   $('#gcrAuto').onchange = e => { S.L.gcrAuto = e.target.checked; changed(); };
   $('#marginAuto').onchange = e => { S.L.marginAuto = e.target.checked; changed(); };
   $('#bifacial').onchange = e => { S.L.bifacial = e.target.checked; changed(); };
-  for (const k of Object.keys(DEFAULT_W)) $('#w' + k).oninput = e => { S.W[k] = +e.target.value; changed(); };
+  for (const k of Object.keys(DEFAULT_W)) $('#w' + k).onchange = e => { S.W[k] = +e.target.value; changed(); };
 
   $('#layer').onchange = e => { S.layer = e.target.value; layerDomain(); restyle(); renderLegend(); };
   $('#state').onchange = e => { S.stateFilter = e.target.value; layerDomain(); restyle(); renderKPIs(); renderLegend(); renderRank(); fitScope(); };
@@ -293,21 +307,27 @@ function setRules(r) {
 }
 function flash(sel, txt) { const b = $(sel), o = b.textContent; b.textContent = txt; setTimeout(() => b.textContent = o, 1400); }
 function showTab(t) {
+  if (t === 'levers') { $('#drawer').classList.remove('open'); return; }
+  $('#drawer').classList.add('open');
   $$('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   $$('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t));
 }
+function setOpt(el, v, f) {
+  const x = String(+(+v).toFixed(4));
+  if (![...el.options].some(o => o.value === x)) { const o = new Option(f(+x), x); const after = [...el.options].find(o => +o.value > +x); el.add(o, after || null); }
+  el.value = x;
+}
 function syncControls() {
   const L = S.L;
-  $$('#scen-grid .scen').forEach(b => b.classList.toggle('active', b.dataset.s === S.scenario && !S.custom));
+  $('#scenario').value = S.scenario; $('#rules').value = S.rules;
   $('#scen-custom').hidden = !S.custom;
   let ai = ADOPTION_STEPS.findIndex(x => Math.abs(x - L.adoption) < 1e-9);
   if (ai < 0) ai = ADOPTION_STEPS.reduce((bi, x, i) => Math.abs(x - L.adoption) < Math.abs(ADOPTION_STEPS[bi] - L.adoption) ? i : bi, 0);
   $('#adoption').max = ADOPTION_STEPS.length - 1; $('#adoption').value = ai;
   $('#o-adoption').textContent = fmt(L.adoption, L.adoption < 0.1 ? 3 : (L.adoption < 1 ? 2 : 1)) + '%';
-  for (const [k, f] of Object.entries(SLIDERS)) { $('#' + k).value = L[k]; $('#o-' + k).textContent = f(L[k]); }
+  for (const [k, f] of Object.entries(SLIDERS)) { setOpt($('#' + k), L[k], f); $('#o-' + k).textContent = f(L[k]); }
   $('#land').value = L.land || 'compact';
   const R = rulesOf(L);
-  $$('#rules-seg button').forEach(b => { b.classList.toggle('on', b.dataset.r === S.rules); b.setAttribute('aria-pressed', b.dataset.r === S.rules); });
   $('#rules-ex').textContent = S.rules === 'india'
     ? 'MNRE Agri-Photovoltaics Policy Handbook (Oct 2026): clearance ≥3 m, yield ≥80% of baseline, Negative List crops skipped by auto, districts under 4.0 kWh/m²/day excluded, auto design by agro-climatic zone, land screens on.'
     : 'DIN SPEC 91434, France, Japan and Italy: clearance ≥2.1 m, yield ≥66% (DIN; Japan 80%, France 90%), coverage ≤40%. No Indian screens.';
@@ -315,7 +335,7 @@ function syncControls() {
   $('#screens').disabled = !SCREEN_META;
   $('#height').min = R.minClear;
   if (L.height < R.minClear) L.height = R.minClear;
-  $('#height').value = L.height; $('#o-height').textContent = SLIDERS.height(L.height);
+  setOpt($('#height'), L.height, SLIDERS.height); $('#o-height').textContent = SLIDERS.height(L.height);
   $('#config').value = L.config; $('#crop').value = L.crop; $('#module').value = L.module;
   const mod = MODULES[L.module];
   $('#module-ex').textContent = `${mod.note} Temperature coefficient ${mod.gamma}%/°C, degradation ${mod.deg}%/yr${mod.bifi ? `, bifaciality ${Math.round(mod.bifi * 100)}%` : ', monofacial only'}.`;
@@ -327,7 +347,7 @@ function syncControls() {
   const c = CROPS[L.crop];
   const neg = NEGATIVE.includes(L.crop) ? ' On the MNRE handbook\'s Negative List beneath the array: grow it in inter-row strips with more than 50% light, or seek an MNRE exception.' : (POSITIVE.includes(L.crop) ? ' On the handbook\'s Positive List.' : '');
   $('#crop-ex').textContent = L.crop === 'auto' ? (R.negative.length ? 'Each district gets the first crop group recommended for its Köppen class that is not on the handbook\'s Negative List.' : 'Each district gets the first crop group recommended for its Köppen class.') : 'For example ' + c.examples + '. Shade sensitivity α = ' + c.alpha + '.' + neg;
-  for (const k of Object.keys(DEFAULT_W)) { $('#w' + k).value = S.W[k]; $('#o-w' + k).textContent = S.W[k]; }
+  for (const k of Object.keys(DEFAULT_W)) { setOpt($('#w' + k), S.W[k], v => v); $('#o-w' + k).textContent = S.W[k]; }
   $('#layer').value = S.layer; $('#state').value = S.stateFilter;
 }
 
@@ -377,7 +397,7 @@ function restyle() {
   stateLayer && stateLayer.bringToFront();
 }
 function fitScope() {
-  if (!S.stateFilter) { map.fitBounds([[7, 68.5], [36.5, 97.2]], { padding: [10, 10] }); return; }
+  if (!S.stateFilter) { map.fitBounds([[7, 68.5], [36.5, 97.2]], innerWidth > 900 ? { paddingTopLeft: [330, 70], paddingBottomRight: [10, 10] } : { padding: [10, 10] }); return; }
   const b = L.latLngBounds([]);
   distLayer.eachLayer(l => { if (byId.get(l.feature.properties.id).st === S.stateFilter) b.extend(l.getBounds()); });
   if (b.isValid()) map.fitBounds(b, { padding: [20, 20] });

@@ -49,154 +49,126 @@
 
 <!-- ============================================================ DASHBOARD -->
 <main id="page-dashboard" class="page">
-  <aside class="panel" aria-label="Scenario, levers and district specifications">
-    <div class="tabs" role="tablist">
-      <button role="tab" data-tab="levers" class="active">Scenario &amp; levers</button>
-      <button role="tab" data-tab="district">District specs</button>
-      <button role="tab" data-tab="rank">Rankings</button>
-    </div>
-    <div class="panel-body">
-      <!-- levers -->
-      <div class="tab-pane active" id="tab-levers">
-        <section class="section rules-box">
-          <h3>Rules <button class="info" data-info="rules" aria-label="About rule sets">i</button></h3>
-          <div class="seg" id="rules-seg" role="group" aria-label="Rule set">
-            <button data-r="intl" aria-pressed="false">International</button>
-            <button data-r="india" aria-pressed="true">India (MNRE 2026)</button>
-          </div>
-          <div class="sub" id="rules-ex"></div>
-        </section>
-
-        <section class="section">
-          <h3><span class="n">1</span> Scenario <button class="info" data-info="scenario" aria-label="About scenarios">i</button></h3>
-          <div class="scen-grid" id="scen-grid"></div>
-          <div class="scen-custom" id="scen-custom" hidden>Levers changed: running a <b>custom</b> scenario.</div>
-          <div class="field">
-            <div class="field-head">Agricultural land base <button class="info" data-info="land">i</button></div>
-            <select id="land"></select>
-          </div>
-          <div class="field">
-            <div class="field-head">Handbook land screens <button class="info" data-info="screens">i</button></div>
-            <select id="screens"></select>
-          </div>
-          <div class="field">
-            <div class="field-head">Adoption, share of land base <button class="info" data-info="adoption">i</button><output id="o-adoption"></output></div>
-            <input type="range" id="adoption" min="0" max="12" step="1">
-          </div>
-          <div class="field">
-            <div class="field-head">Suitability threshold <button class="info" data-info="threshold">i</button><output id="o-threshold"></output></div>
-            <input type="range" id="threshold" min="0" max="90" step="1">
-          </div>
-        </section>
-
-        <section class="section">
-          <h3><span class="n">2</span> System design</h3>
-          <div class="field">
-            <div class="field-head">Configuration <button class="info" data-info="config">i</button></div>
-            <select id="config"></select>
-          </div>
-          <div class="field">
-            <div class="field-head">Ground coverage ratio (GCR) <button class="info" data-info="gcr">i</button><output id="o-gcr"></output></div>
-            <input type="range" id="gcr" min="0.10" max="0.60" step="0.01">
-            <label class="check" style="margin-top:8px"><input type="checkbox" id="gcrAuto"> Use the climate zone's recommended GCR</label>
-          </div>
-          <div class="field" id="f-height">
-            <div class="field-head">Clearance height <button class="info" data-info="height">i</button><output id="o-height"></output></div>
-            <input type="range" id="height" min="2.1" max="6" step="0.1">
-          </div>
-          <div class="field">
-            <div class="field-head">Module technology <button class="info" data-info="module">i</button></div>
-            <select id="module"></select>
-            <div class="sub" id="module-ex"></div>
-          </div>
-          <div class="field">
-            <div class="field-head">Module efficiency <button class="info" data-info="eff">i</button><output id="o-eff"></output></div>
-            <input type="range" id="eff" min="18" max="26" step="0.1">
-          </div>
-          <label class="check"><input type="checkbox" id="bifacial"> Bifacial modules <button class="info" data-info="bifacial">i</button></label>
-        </section>
-
-        <section class="section">
-          <h3><span class="n">3</span> Crop</h3>
-          <div class="field">
-            <div class="field-head">Crop group <button class="info" data-info="crop">i</button></div>
-            <select id="crop"></select>
-            <div class="sub" id="crop-ex"></div>
-          </div>
-          <div class="field">
-            <div class="field-head">Crop gross margin <button class="info" data-info="margin">i</button><output id="o-margin"></output></div>
-            <input type="range" id="margin" min="20000" max="400000" step="5000">
-            <label class="check" style="margin-top:8px"><input type="checkbox" id="marginAuto"> Use the crop group's default</label>
-          </div>
-        </section>
-
-        <section class="section">
-          <h3><span class="n">4</span> Economics</h3>
-          <div class="field">
-            <div class="field-head">Capex, conventional plant <button class="info" data-info="capex">i</button><output id="o-capex"></output></div>
-            <input type="range" id="capex" min="2.5" max="6" step="0.05">
-          </div>
-          <div class="field">
-            <div class="field-head">Electricity tariff <button class="info" data-info="tariff">i</button><output id="o-tariff"></output></div>
-            <input type="range" id="tariff" min="2" max="6" step="0.05">
-          </div>
-          <div class="row2">
-            <div class="field">
-              <div class="field-head">Discount rate <button class="info" data-info="rate">i</button><output id="o-rate"></output></div>
-              <input type="range" id="rate" min="4" max="14" step="0.5">
-            </div>
-            <div class="field">
-              <div class="field-head">O&amp;M <button class="info" data-info="om">i</button><output id="o-om"></output></div>
-              <input type="range" id="om" min="3" max="15" step="0.5">
-            </div>
-          </div>
-        </section>
-
-        <section class="section">
-          <h3><span class="n">5</span> Suitability weights <button class="info" data-info="weights">i</button></h3>
-          <div class="field"><div class="field-head">Solar resource<output id="o-wsolar"></output></div><input type="range" id="wsolar" min="0" max="100" step="5"></div>
-          <div class="field"><div class="field-head">Cropland availability<output id="o-wcrop"></output></div><input type="range" id="wcrop" min="0" max="100" step="5"></div>
-          <div class="field"><div class="field-head">Shade co-benefit (climate)<output id="o-wcobenefit"></output></div><input type="range" id="wcobenefit" min="0" max="100" step="5"></div>
-          <div class="field"><div class="field-head">Water stress<output id="o-wwater"></output></div><input type="range" id="wwater" min="0" max="100" step="5"></div>
-          <div class="field"><div class="field-head">Grid access <button class="info" data-info="grid">i</button><output id="o-wgrid"></output></div><input type="range" id="wgrid" min="0" max="100" step="5"></div>
-          <button class="btn-ghost" id="btn-reset">Reset to scenario</button>
-        </section>
-      </div>
-
-      <!-- district -->
-      <div class="tab-pane" id="tab-district"></div>
-
-      <!-- rankings -->
-      <div class="tab-pane" id="tab-rank"></div>
-    </div>
-  </aside>
-
   <section class="map-wrap">
-    <div class="map-bar">
-      <label for="layer">Map</label>
-      <select id="layer"></select>
-      <select id="state" aria-label="State filter"><option value="">All India</option></select>
-      <div class="search-wrap">
-        <input class="search" id="search" placeholder="Search a district…" autocomplete="off" aria-label="Search a district">
-        <div class="search-results" id="search-results" hidden></div>
+    <div id="map" aria-label="Map of Indian districts"></div>
+
+    <aside class="ctrl" id="ctrl" aria-label="Map levers">
+      <div class="ctrl-head">
+        <div><b>Explore the atlas</b><span>Pick a metric and set the levers</span></div>
+        <button class="ctrl-min" id="ctrl-min" aria-label="Collapse panel" title="Collapse panel">–</button>
       </div>
-    </div>
+      <div class="ctrl-body">
+        <div class="ctrl-group">
+          <div class="cg-t">What to map</div>
+          <label class="dd"><span class="dd-l">Metric <button class="info" data-info="suit" aria-label="About Metric">i</button><output id="o-layer"></output></span><select id="layer" ></select></label>
+          <label class="dd"><span class="dd-l">Region</span><select id="state" aria-label="State filter"><option value="">All India</option></select></label>
+          <div class="dd"><span class="dd-l">Focus district</span>
+            <div class="search-wrap">
+              <input class="search" id="search" placeholder="Search a district…" autocomplete="off" aria-label="Search a district">
+              <div class="search-results" id="search-results" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="cg-t">Scenario</div>
+          <label class="dd"><span class="dd-l">Rule set <button class="info" data-info="rules" aria-label="About rule sets">i</button></span><select id="rules"><option value="india">India (MNRE 2026 handbook)</option><option value="intl">International (DIN, France, Japan, Italy)</option></select></label>
+          <label class="dd"><span class="dd-l">Rollout scenario <button class="info" data-info="scenario" aria-label="About scenarios">i</button></span><select id="scenario"></select></label>
+          <div class="scen-custom" id="scen-custom" hidden>Levers changed: running a <b>custom</b> scenario. <button class="linkbtn" id="btn-reset">Reset</button></div>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Adoption <button class="info" data-info="adoption" aria-label="About Adoption">i</button><output id="o-adoption"></output></span><select id="adoption" ></select></label>
+            <label class="dd"><span class="dd-l">Min. suitability <button class="info" data-info="threshold" aria-label="About Min. suitability">i</button><output id="o-threshold"></output></span><select id="threshold" data-range="0,90,5" data-dec="0"></select></label>
+          </div>
+          <label class="dd"><span class="dd-l">Land base <button class="info" data-info="land" aria-label="About Land base">i</button><output id="o-land"></output></span><select id="land" ></select></label>
+          <label class="dd"><span class="dd-l">Handbook land screens <button class="info" data-info="screens" aria-label="About Handbook land screens">i</button><output id="o-screens"></output></span><select id="screens" ></select></label>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="cg-t">Map overlays</div>
+          <details class="multi" id="overlays">
+            <summary><span id="ov-sum">Agri-PV sites</span></summary>
+            <div class="multi-list">
+              <label><input type="checkbox" id="ov-sites" checked> Agri-PV project sites (GIZ)</label>
+              <label><input type="checkbox" id="ov-mandis"> Mandis with latest prices</label>
+              <label><input type="checkbox" id="ov-cold"> Cold storage (NHB)</label>
+              <label><input type="checkbox" id="ov-grid"> Power grid</label>
+              <label><input type="checkbox" id="ov-grat"> Lat/long grid</label>
+              <label><input type="checkbox" id="ov-base"> Street basemap</label>
+            </div>
+          </details>
+        </div>
+
+        <details class="ctrl-more">
+          <summary>System design</summary>
+          <label class="dd"><span class="dd-l">Configuration <button class="info" data-info="config" aria-label="About Configuration">i</button><output id="o-config"></output></span><select id="config" ></select></label>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Ground coverage (GCR) <button class="info" data-info="gcr" aria-label="About Ground coverage (GCR)">i</button><output id="o-gcr"></output></span><select id="gcr" data-range="0.10,0.60,0.01" data-dec="2"></select></label>
+            <div id="f-height"><label class="dd"><span class="dd-l">Clearance height <button class="info" data-info="height" aria-label="About Clearance height">i</button><output id="o-height"></output></span><select id="height" data-range="2.1,6,0.1" data-dec="1"></select></label></div>
+          </div>
+          <label class="check"><input type="checkbox" id="gcrAuto"> Use the climate zone's recommended GCR</label>
+          <label class="dd"><span class="dd-l">Module technology <button class="info" data-info="module" aria-label="About Module technology">i</button><output id="o-module"></output></span><select id="module" ></select></label>
+          <div class="sub" id="module-ex" hidden></div>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Module efficiency <button class="info" data-info="eff" aria-label="About Module efficiency">i</button><output id="o-eff"></output></span><select id="eff" data-range="18,26,0.1" data-dec="1"></select></label>
+            <label class="check" style="align-self:end;margin-bottom:9px"><input type="checkbox" id="bifacial"> Bifacial <button class="info" data-info="bifacial">i</button></label>
+          </div>
+        </details>
+        <details class="ctrl-more">
+          <summary>Crop</summary>
+          <label class="dd"><span class="dd-l">Crop group <button class="info" data-info="crop" aria-label="About Crop group">i</button><output id="o-crop"></output></span><select id="crop" ></select></label>
+          <div class="sub" id="crop-ex"></div>
+          <label class="dd"><span class="dd-l">Crop gross margin <button class="info" data-info="margin" aria-label="About Crop gross margin">i</button><output id="o-margin"></output></span><select id="margin" data-range="20000,400000,10000" data-dec="0"></select></label>
+          <label class="check"><input type="checkbox" id="marginAuto"> Use the crop group's default</label>
+        </details>
+        <details class="ctrl-more">
+          <summary>Economics</summary>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Capex <button class="info" data-info="capex" aria-label="About Capex">i</button><output id="o-capex"></output></span><select id="capex" data-range="2.5,6,0.05" data-dec="2"></select></label>
+            <label class="dd"><span class="dd-l">Tariff <button class="info" data-info="tariff" aria-label="About Tariff">i</button><output id="o-tariff"></output></span><select id="tariff" data-range="2,6,0.05" data-dec="2"></select></label>
+          </div>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Discount rate <button class="info" data-info="rate" aria-label="About Discount rate">i</button><output id="o-rate"></output></span><select id="rate" data-range="4,14,0.5" data-dec="1"></select></label>
+            <label class="dd"><span class="dd-l">O&amp;M <button class="info" data-info="om" aria-label="About O&amp;M">i</button><output id="o-om"></output></span><select id="om" data-range="3,15,0.5" data-dec="1"></select></label>
+          </div>
+        </details>
+        <details class="ctrl-more">
+          <summary>Suitability weights</summary>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Solar resource<output id="o-wsolar"></output></span><select id="wsolar" data-range="0,100,5" data-dec="0"></select></label>
+            <label class="dd"><span class="dd-l">Cropland<output id="o-wcrop"></output></span><select id="wcrop" data-range="0,100,5" data-dec="0"></select></label>
+          </div>
+          <div class="dd-row">
+            <label class="dd"><span class="dd-l">Shade co-benefit<output id="o-wcobenefit"></output></span><select id="wcobenefit" data-range="0,100,5" data-dec="0"></select></label>
+            <label class="dd"><span class="dd-l">Water stress<output id="o-wwater"></output></span><select id="wwater" data-range="0,100,5" data-dec="0"></select></label>
+          </div>
+          <label class="dd"><span class="dd-l">Grid access <button class="info" data-info="grid" aria-label="About Grid access">i</button><output id="o-wgrid"></output></span><select id="wgrid" data-range="0,100,5" data-dec="0"></select></label>
+        </details>
+      </div>
+      <div class="ctrl-foot" id="scope-line"></div>
+    </aside>
+
     <div class="kpis" id="kpis"></div>
-    <div class="scope-line" id="scope-line"></div>
-    <div class="map-tools-wrap" style="flex:1;min-height:0;display:flex;flex-direction:column">
-      <div id="map" aria-label="Map of Indian districts"></div>
-      <div class="map-tools">
-        <button id="btn-sites" title="Show or hide the agrivoltaic project sites from the GIZ report">Agri-PV sites: on</button>
-        <button id="btn-mandis" title="Show agricultural markets (mandis) with their latest prices">Mandis: off</button>
-        <button id="btn-cold" title="Show cold storages assisted by the National Horticulture Board">Cold storage: off</button>
-        <button id="btn-grid" title="Show transmission lines and substations">Power grid: off</button>
-        <button id="btn-graticule" title="Show latitude and longitude lines">Lat/long grid: off</button>
-        <button id="btn-basemap" title="Show or hide the street basemap">Basemap: off</button>
-        <button id="btn-fit" title="Zoom to the current selection">Reset view</button>
+
+    <aside class="drawer" id="drawer" aria-label="District specifications and rankings">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="district" class="active">District specs</button>
+        <button role="tab" data-tab="rank">Rankings</button>
+        <button class="drawer-x" id="drawer-x" aria-label="Close">×</button>
       </div>
+      <div class="panel-body">
+        <div class="tab-pane active" id="tab-district"></div>
+        <div class="tab-pane" id="tab-rank"></div>
+      </div>
+    </aside>
+    <button class="drawer-open" id="drawer-open">Rankings</button>
+
+    <div class="map-tools">
+      <button id="btn-fit" title="Zoom to the current selection">Reset view</button>
     </div>
     <div class="map-legend" id="legend"></div>
     <div class="map-tip" id="tip" hidden></div>
+    <!-- hidden legacy toggles, kept so the overlay code can update their labels -->
+    <div hidden><button id="btn-sites"></button><button id="btn-mandis"></button><button id="btn-cold"></button><button id="btn-grid"></button><button id="btn-graticule"></button><button id="btn-basemap"></button><div id="scen-grid"></div><div id="rules-seg"></div><div id="rules-ex"></div></div>
   </section>
 </main>
 
