@@ -60,7 +60,8 @@ function coldPopup(x) {
 async function build(kind) {
   if (L_[kind]) return;
   const url = kind === 'mandi' ? 'data/mandis.json' : 'data/cold_storage.json';
-  DATA[kind] = await fetch(url).then(r => r.json());
+  // no-cache: GitHub Pages lets browsers reuse a file for 10 min; the mandi prices change with each upload, so always revalidate
+  DATA[kind] = await fetch(url, { cache: 'no-cache' }).then(r => r.json());
   const g = L.layerGroup();
   const list = kind === 'mandi' ? DATA.mandi.mandis : DATA.cold.sites;
   for (const x of list) {
