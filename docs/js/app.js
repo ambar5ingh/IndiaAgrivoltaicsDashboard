@@ -397,7 +397,7 @@ function restyle() {
   stateLayer && stateLayer.bringToFront();
 }
 function fitScope() {
-  if (!S.stateFilter) { map.fitBounds([[7, 68.5], [36.5, 97.2]], innerWidth > 900 ? { paddingTopLeft: [330, 70], paddingBottomRight: [10, 10] } : { padding: [10, 10] }); return; }
+  if (!S.stateFilter) { map.fitBounds([[6.5, 68.5], [36.5, 97.2]], innerWidth > 900 ? { paddingTopLeft: [330, 70], paddingBottomRight: [Math.min(560, innerWidth * 0.3), 10] } : { padding: [10, 10] }); return; }
   const b = L.latLngBounds([]);
   distLayer.eachLayer(l => { if (byId.get(l.feature.properties.id).st === S.stateFilter) b.extend(l.getBounds()); });
   if (b.isValid()) map.fitBounds(b, { padding: [20, 20] });
